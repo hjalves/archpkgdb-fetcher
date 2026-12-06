@@ -3,92 +3,172 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Repository Changes</title>
+<title>Repository changes · {{ date }}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231584bd'/%3E%3Cpath d='M16 6 L26.5 25 H5.5 Z' fill='none' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   :root {
-    color-scheme: dark;
-    --bg: #0b1020; --panel: #121a2b; --panel-2: #182338;
-    --line: #29364d; --text: #e8edf7; --muted: #9aa9bf;
-    --green: #54d6a0; --red: #ff7d86; --blue: #83b7ff; --amber: #f4c56a;
+    --bg: #ffffff; --bg-alt: #f4f7fa; --fg: #1d2329; --muted: #5b6672; --faint: #8a95a1;
+    --line: #dde3ea; --accent: #1584bd; --code-bg: #eef2f6; --hover: #eaf3f9;
+    --green: #1a7f4b; --red: #c0353f; --blue: #1584bd; --amber: #9a6700;
+    --green-bg: #1a7f4b14; --red-bg: #c0353f14; --blue-bg: #1584bd14; --amber-bg: #9a670014;
+    --mono: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161a; --bg-alt: #181d22; --fg: #e4e8ec; --muted: #9aa5b1; --faint: #6f7a86;
+      --line: #2a323a; --accent: #3aa9e0; --code-bg: #1e252c; --hover: #1b2731;
+      --green: #54d6a0; --red: #ff7d86; --blue: #6cc0f0; --amber: #f4c56a;
+      --green-bg: #54d6a01a; --red-bg: #ff7d861a; --blue-bg: #6cc0f01a; --amber-bg: #f4c56a1a;
+    }
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg);
-    color: var(--text); font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  }
-  .wrap { width: min(1120px, calc(100% - 36px)); margin: 46px auto 80px; }
-  header { margin-bottom: 28px; }
-  .eyebrow { color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
-  h1 { margin: 7px 0 5px; font-size: clamp(28px, 4vw, 38px); letter-spacing: -.035em; }
-  .subtitle { margin: 0; color: var(--muted); }
-  .toolbar { display: flex; gap: 12px; align-items: center; margin: 24px 0 18px; flex-wrap: wrap; }
-  input, select {
-    min-height: 42px; border: 1px solid var(--line); background: var(--panel);
-    color: var(--text); padding: 0 13px; font: inherit; outline: none;
-  }
-  input { flex: 1 1 260px; }
-  select { flex: 0 1 190px; }
-  input:focus, select:focus { border-color: var(--blue); }
-  .summary { display: flex; gap: 9px; flex-wrap: wrap; margin: 0 0 18px; }
-  .pill { border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; color: var(--muted); font-size: 12px; }
-  .repo-card { background: color-mix(in srgb, var(--panel) 94%, transparent); border: 1px solid var(--line); margin: 16px 0; overflow: hidden; box-shadow: 0 12px 35px #0002; }
-  .repo-head { padding: 19px 21px 16px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  .repo-name { font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
-  .repo-meta { color: var(--muted); font-size: 13px; margin-top: 3px; }
-  .counts { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
-  .count { font-size: 12px; border-radius: 7px; padding: 4px 8px; font-weight: 650; background: var(--panel-2); }
-  .count.added { color: var(--green); } .count.removed { color: var(--red); } .count.updated { color: var(--blue); }
-  details { border-top: 1px solid var(--line); }
-  summary { cursor: pointer; padding: 11px 21px; color: var(--muted); font-size: 13px; user-select: none; }
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; min-width: 520px; }
-  th, td { text-align: left; padding: 10px 21px; border-top: 1px solid #222f44; }
-  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; font-weight: 650; }
-  td { font-size: 13px; }
-  td:first-child { font-weight: 650; color: var(--text); }
-  code { font: 12px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; color: #c6d5ed; }
-  .version { white-space: nowrap; }
-  .empty { color: #718198; font-style: italic; }
-  .status { display: inline-block; min-width: 68px; text-align: center; border-radius: 6px; padding: 3px 7px; font-size: 11px; font-weight: 700; }
-  .status.added { color: var(--green); background: #54d6a015; }
-  .status.removed { color: var(--red); background: #ff7d8615; }
-  .status.updated { color: var(--blue); background: #83b7ff15; }
-  .snapshot { padding: 14px 21px 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; border-top: 1px solid var(--line); }
-  .snapshot-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
-  .snapshot-value { margin-top: 4px; font-size: 12px; overflow-wrap: anywhere; }
-  .snapshot-value code { color: var(--muted); font-size: 11px; }
-  .empty-state { display: none; padding: 38px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 14px; }
-  footer { margin-top: 25px; color: #72819a; font-size: 12px; }
-  @media (max-width: 600px) {
-    .wrap { width: min(100% - 22px, 1120px); margin-top: 28px; }
-    .repo-head { padding: 16px; } summary { padding: 11px 16px; }
-    th, td { padding: 9px 14px; } .snapshot { padding: 13px 16px; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-family: var(--mono); font-size: 0.88em; }
+  .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem; }
+
+  /* top bar */
+  .top { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 3.25rem; }
+  .crumbs { display: flex; align-items: center; gap: 0.4rem; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; }
+  .crumbs img { flex: none; }
+  .crumbs a { color: var(--fg); }
+  .crumbs .sep { color: var(--faint); font-weight: 400; }
+  .crumbs .here { color: var(--muted); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+  .days { display: flex; gap: 0.4rem; flex: none; }
+  .days a { border: 1px solid var(--line); border-radius: 6px; padding: 0.2rem 0.6rem; font-size: 0.85rem; color: var(--muted); }
+  .days a:hover { color: var(--fg); text-decoration: none; background: var(--hover); }
+  .days a[aria-disabled="true"] { opacity: 0.35; pointer-events: none; }
+
+  header.page { padding: 2rem 0 1rem; }
+  .kicker { color: var(--accent); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.8rem; margin: 0; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); letter-spacing: -0.02em; margin: 0.3rem 0 0.4rem; line-height: 1.2; }
+  .subtitle { color: var(--muted); margin: 0; }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.75rem; margin: 1.25rem 0; }
+  .stat { border: 1px solid var(--line); border-radius: 10px; background: var(--bg-alt); padding: 0.7rem 0.9rem; }
+  .stat b { display: block; font-size: 1.45rem; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 0.85rem; }
+  .stat.updated b { color: var(--blue); } .stat.added b { color: var(--green); } .stat.removed b { color: var(--red); }
+
+  /* toolbar */
+  .toolbar { position: sticky; top: 3.25rem; z-index: 5; background: var(--bg); padding: 0.75rem 0; border-bottom: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+  .tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .tabs button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.9rem; padding: 0.4rem 0.8rem; cursor: pointer; }
+  .tabs button + button { border-left: 1px solid var(--line); }
+  .tabs button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  input, select { height: 2.2rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-alt); color: var(--fg); padding: 0 0.7rem; font: inherit; font-size: 0.9rem; }
+  input { flex: 1 1 14rem; min-width: 0; }
+  input:focus, select:focus { outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); border-color: var(--accent); }
+  .hint { color: var(--faint); font-size: 0.8rem; }
+
+  /* groups */
+  section.group { margin: 1.25rem 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .ghead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.9rem; padding: 0.7rem 1rem; background: var(--bg-alt); cursor: pointer; user-select: none; }
+  .ghead:hover { background: var(--hover); }
+  .ghead .chev { width: 0.8rem; color: var(--faint); transition: transform 0.15s; display: inline-block; }
+  section.collapsed .chev { transform: rotate(-90deg); }
+  section.collapsed .gbody { display: none; }
+  .gtitle { font-weight: 700; }
+  .gtitle .arch { color: var(--muted); font-weight: 500; }
+  .time { font-family: var(--mono); font-weight: 600; }
+  .gmeta { color: var(--muted); font-size: 0.85rem; }
+  .counts { margin-left: auto; display: flex; gap: 0.35rem; }
+  .badge { font-size: 0.75rem; font-weight: 650; border-radius: 6px; padding: 0.1rem 0.45rem; white-space: nowrap; }
+  .badge.updated { color: var(--blue); background: var(--blue-bg); }
+  .badge.added { color: var(--green); background: var(--green-bg); }
+  .badge.removed { color: var(--red); background: var(--red-bg); }
+  .badge.reverted { color: var(--amber); background: var(--amber-bg); }
+
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.9rem; }
+  col.c-name { width: 34%; } col.c-ver { width: 25%; } col.c-st { width: 16%; }
+  th, td { text-align: left; padding: 0.4rem 1rem; border-top: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+  tbody tr:hover { background: var(--hover); }
+  td.name { font-weight: 600; overflow-wrap: anywhere; }
+  td.name a { color: var(--fg); }
+  td.name a:hover { color: var(--accent); }
+  td.ver { font-family: var(--mono); font-size: 0.82rem; overflow-wrap: anywhere; color: var(--muted); }
+  td.ver mark { background: none; color: var(--fg); font-weight: 650; }
+  td.ver .none { font-family: inherit; color: var(--faint); font-style: italic; }
+  .times { color: var(--faint); font-size: 0.75rem; margin-left: 0.3rem; }
+  .snap { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1rem; padding: 0.6rem 1rem 0.8rem; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); }
+  .snap b { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--faint); font-weight: 600; }
+  .snap code { color: var(--faint); }
+  .empty-state { display: none; padding: 2.5rem; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; margin: 1.25rem 0; }
+  footer { border-top: 1px solid var(--line); margin-top: 2.5rem; padding: 1.25rem 0 2.5rem; color: var(--muted); font-size: 0.85rem; }
+
+  @media (max-width: 40rem) {
+    .days a span { display: none; }
+    .crumbs .host { display: none; }
+    .stats { grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+    .stat { padding: 0.5rem 0.6rem; }
+    .stat b { font-size: 1.15rem; }
+    .stat span { font-size: 0.75rem; }
+    .hint { display: none; }
+    col.c-name { width: 40%; } col.c-st { width: 0; }
+    th:nth-child(4), td:nth-child(4) { display: none; }
+    th, td { padding: 0.4rem 0.6rem; }
+    .counts { margin-left: 0; }
+    .snap { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
-<main class="wrap">
-  <header>
-    <div class="eyebrow">Package repository history for {{ date }}</div>
-    <h1>Repository Changes</h1>
-    <p class="subtitle">Compare package versions between consecutive repository snapshots.</p>
-  </header>
-  <div class="toolbar">
-    <input id="search" type="search" placeholder="Search repository or package…" aria-label="Search repository or package">
-    <select id="repository-filter" aria-label="Filter by repository">
-      <option value="all">All repositories</option>
-    </select>
-    <select id="filter" aria-label="Filter package changes">
-      <option value="all">All changes</option>
-      <option value="updated">Updated packages</option>
-      <option value="added">Added packages</option>
-      <option value="removed">Removed packages</option>
-    </select>
+<header class="top">
+  <div class="wrap bar">
+    <nav class="crumbs" id="crumbs" aria-label="breadcrumb"></nav>
+    <nav class="days">
+      <a id="prev" href="#" aria-disabled="true">&larr; <span>Previous day</span></a>
+      <a id="next" href="#" aria-disabled="true"><span>Next day</span> &rarr;</a>
+    </nav>
   </div>
-  <div id="summary" class="summary"></div>
-  <section id="repositories" aria-live="polite"></section>
-  <div id="empty" class="empty-state">No repositories or packages match the selected filters.</div>
-  <footer>“Added” means the package is absent from the previous snapshot; “Removed” means it is absent from the current snapshot.</footer>
+</header>
+
+<main class="wrap">
+  <header class="page">
+    <p class="kicker" id="kicker">Repository changes</p>
+    <h1 id="title">Changes on {{ date }}</h1>
+    <p class="subtitle" id="subtitle"></p>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="toolbar">
+    <div class="tabs" role="group" aria-label="View">
+      <button type="button" data-view="day" aria-pressed="true">Whole day</button>
+      <button type="button" data-view="changes" aria-pressed="false">By change</button>
+    </div>
+    <input id="search" type="search" placeholder="Search packages…" aria-label="Search packages">
+    <select id="repo" aria-label="Repository"><option value="">All repositories</option></select>
+    <select id="arch" aria-label="Architecture" hidden><option value="">All architectures</option></select>
+    <select id="kind" aria-label="Change">
+      <option value="">All changes</option>
+      <option value="updated">Updated</option>
+      <option value="added">Added</option>
+      <option value="removed">Removed</option>
+    </select>
+    <span class="hint">Press <kbd>/</kbd> to search</span>
+  </div>
+
+  <div id="groups" aria-live="polite"></div>
+  <div id="empty" class="empty-state">Nothing matches these filters.</div>
+
+  <footer>
+    <p>
+      <b>Whole day</b> compares each package's version before the first change of the
+      day with its version after the last one. <b>By change</b> lists every new
+      version of a repository database, at the time it was published.
+      “Added” means the package wasn't in the previous version of the database;
+      “removed” means it isn't in the new one; “reverted” means it changed during the
+      day but ended where it started. Times are in UTC.
+    </p>
+    <p><a href="./">All files of this day</a> · <a href="https://pub.archpkg.org/">pub.archpkg.org</a> · <a href="https://archpkg.org/">archpkg.org</a></p>
+  </footer>
 </main>
 
 <script id="app-data" type="application/json">
@@ -96,108 +176,241 @@
 </script>
 
 <script>
-const appdata = document.getElementById("app-data");
-const diffs = JSON.parse(appdata.textContent);
+(function () {
+  "use strict";
+  const diffs = JSON.parse(document.getElementById("app-data").textContent)
+    .map(d => ({ ...d, time: Date.parse(d.current?.modified_at) || 0 }))
+    .sort((a, b) => a.time - b.time || a.repo.localeCompare(b.repo));
+  const DATE = "{{ date }}";
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const archs = [...new Set(diffs.map(d => d.arch))].sort();
+  const repos = [...new Set(diffs.map(d => d.repo))].sort((a, b) => repoOrder(a) - repoOrder(b) || a.localeCompare(b));
+  const arm = location.pathname.includes("archlinuxarm") || archs.some(a => a !== "x86_64");
 
-const $ = (id) => document.getElementById(id);
-const fmtDate = (value) => value ? new Date(value).toLocaleString(undefined, {
-  year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit", 
-  hour12: false, timeZone: "UTC", timeZoneName: "short"
-}) : "—";
-const fmtSize = (bytes) => bytes == null ? "—" : `${Number(bytes).toLocaleString()} bytes`;
-const esc = (value) => String(value).replace(/[&<>"']/g, c => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-}[c]));
+  function repoOrder(r) {
+    const i = ["core", "extra", "multilib", "alarm", "aur"].indexOf(r);
+    return i < 0 ? 10 : i;
+  }
+  const hhmm = t => t ? new Date(t).toISOString().slice(11, 16) : "—";
+  const fmtTime = t => t ? new Date(t).toISOString().replace("T", " ").slice(0, 16) + " UTC" : "—";
+  const fmtSize = n => n == null ? "—" : n >= 1048576 ? (n / 1048576).toFixed(2) + " MiB" : n >= 1024 ? (n / 1024).toFixed(1) + " KiB" : n + " B";
+  const fmtDelta = (a, b) => {
+    if (a == null || b == null) return "";
+    const d = b - a, abs = Math.abs(d);
+    return (d >= 0 ? "+" : "−") + (abs >= 1024 ? (abs / 1024).toFixed(1) + " KiB" : abs + " B");
+  };
+  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-function packageRows(packages, filter) {
-  return Object.entries(packages || {}).map(([name, versions]) => {
-    const [previous, current] = versions || [null, null];
-    const status = previous == null ? "added" : current == null ? "removed" : "updated";
-    return { name, previous, current, status };
-  }).filter(row => filter === "all" || row.status === filter);
-}
+  function pkgLink(name, repo, arch) {
+    if (arm) return `https://archlinuxarm.org/packages/${encodeURIComponent(arch)}/${encodeURIComponent(name)}`;
+    return `https://archlinux.org/packages/?q=${encodeURIComponent(name)}`;
+  }
 
-function populateRepositoryFilter() {
-  const repositories = [...new Set(diffs.map(item => item.repo))].sort((a, b) => a.localeCompare(b));
-  repositories.forEach(repo => {
-    const option = document.createElement("option");
-    option.value = repo;
-    option.textContent = repo;
-    $("repository-filter").append(option);
+  // Highlight where two versions start to differ.
+  function versions(prev, cur) {
+    if (prev == null) return ['<span class="none">—</span>', markAll(cur)];
+    if (cur == null) return [markAll(prev), '<span class="none">—</span>'];
+    let i = 0;
+    while (i < prev.length && i < cur.length && prev[i] === cur[i]) i++;
+    while (i > 0 && /[0-9a-z]/i.test(prev[i - 1]) && (/[0-9a-z]/i.test(prev[i] || "") || /[0-9a-z]/i.test(cur[i] || ""))) i--;
+    return [esc(prev.slice(0, i)) + `<mark>${esc(prev.slice(i))}</mark>`, esc(cur.slice(0, i)) + `<mark>${esc(cur.slice(i))}</mark>`];
+  }
+  const markAll = v => `<mark>${esc(v)}</mark>`;
+  const status = (prev, cur) => prev == null ? "added" : cur == null ? "removed" : prev === cur ? "reverted" : "updated";
+
+  // Whole day: first previous version and last current version of each package.
+  function dayGroups() {
+    const groups = new Map();
+    for (const d of diffs) {
+      const key = d.repo + "/" + d.arch;
+      if (!groups.has(key)) groups.set(key, { repo: d.repo, arch: d.arch, diffs: [], pkgs: new Map() });
+      const g = groups.get(key);
+      g.diffs.push(d);
+      for (const [name, [prev, cur]] of Object.entries(d.packages || {})) {
+        const p = g.pkgs.get(name);
+        if (p) { p.cur = cur; p.times++; } else g.pkgs.set(name, { name, prev, cur, times: 1 });
+      }
+    }
+    return [...groups.values()]
+      .sort((a, b) => repoOrder(a.repo) - repoOrder(b.repo) || a.repo.localeCompare(b.repo) || a.arch.localeCompare(b.arch))
+      .map(g => ({ ...g, rows: [...g.pkgs.values()].map(p => ({ ...p, status: status(p.prev, p.cur) })) }));
+  }
+  const DAY = dayGroups();
+
+  // --- state (kept in the URL hash) ---
+  const state = { view: "day", q: "", repo: "", arch: "", kind: "" };
+  try { Object.assign(state, Object.fromEntries(new URLSearchParams(location.hash.slice(1)))); } catch (e) {}
+  function saveState() {
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries(state)) if (v && !(k === "view" && v === "day")) p.set(k, v);
+    history.replaceState(null, "", p.toString() ? "#" + p : location.pathname + location.search);
+  }
+  const collapsed = new Set();
+
+  function matches(row, repo, arch) {
+    if (state.repo && repo !== state.repo) return false;
+    if (state.arch && arch !== state.arch) return false;
+    if (state.kind && row.status !== state.kind) return false;
+    if (state.q) {
+      const q = state.q.toLowerCase();
+      return [row.name, row.prev, row.cur].some(v => v != null && v.toLowerCase().includes(q));
+    }
+    return true;
+  }
+
+  const filtering = () => Boolean(state.q || state.repo || state.arch || state.kind);
+  function counts(rows, allRows) {
+    const tally = list => { const c = { updated: 0, added: 0, removed: 0, reverted: 0 }; list.forEach(r => c[r.status]++); return c; };
+    const all = tally(allRows), shown = tally(rows), partial = filtering();
+    return ["updated", "added", "removed", "reverted"].filter(s => all[s] && (!partial || shown[s]))
+      .map(s => `<span class="badge ${s}">${partial && shown[s] !== all[s] ? shown[s] + " of " : ""}${all[s]} ${s}</span>`).join("");
+  }
+
+  function table(rows, repo, arch, showTimes) {
+    const body = rows.sort((a, b) => a.name.localeCompare(b.name)).map(r => {
+      const [p, c] = versions(r.prev, r.cur);
+      const times = showTimes && r.times > 1 ? `<span class="times" title="changed ${r.times} times today">${r.times}×</span>` : "";
+      return `<tr><td class="name"><a href="${pkgLink(r.name, repo, arch)}" rel="noopener">${esc(r.name)}</a>${times}</td>` +
+        `<td class="ver">${p}</td><td class="ver">${c}</td><td><span class="badge ${r.status}">${r.status}</span></td></tr>`;
+    }).join("");
+    return `<table><colgroup><col class="c-name"><col class="c-ver"><col class="c-ver"><col class="c-st"></colgroup>
+      <thead><tr><th>Package</th><th>Before</th><th>After</th><th>Change</th></tr></thead><tbody>${body}</tbody></table>`;
+  }
+
+  function group(key, title, meta, rows, allRows, extra) {
+    const closed = collapsed.has(key) ? " collapsed" : "";
+    return `<section class="group${closed}" data-key="${esc(key)}">
+      <div class="ghead" role="button" tabindex="0" aria-expanded="${!closed}">
+        <span class="chev">▾</span><span class="gtitle">${title}</span><span class="gmeta">${meta}</span>
+        <span class="counts">${counts(rows, allRows)}</span>
+      </div>
+      <div class="gbody">${table(rows, ...extra)}</div>
+    </section>`;
+  }
+
+  function snapLinks(d) {
+    const db = d.diff ? d.diff.replace(/\.diff\.json\.zst$/, "") : null;
+    const side = (label, s, link) => `<div><b>${label}</b>${fmtTime(Date.parse(s?.modified_at))} · ${fmtSize(s?.size)}` +
+      `${link || ""}<br><code title="${esc(s?.sha256sum || "")}">sha256 ${esc((s?.sha256sum || "unknown").slice(0, 16))}…</code></div>`;
+    return `<div class="snap">${side("Before", d.previous)}${side("After", d.current,
+      db ? ` · <a href="${esc(db)}">database</a> · <a href="${esc(d.diff)}">diff</a>` : "")}</div>`;
+  }
+
+  function render() {
+    let html = "", shown = 0;
+    const archLabel = a => archs.length > 1 ? ` <span class="arch">${esc(a)}</span>` : "";
+    if (state.view === "day") {
+      for (const g of DAY) {
+        const rows = g.rows.filter(r => matches(r, g.repo, g.arch));
+        if (!rows.length) continue;
+        shown++;
+        const first = g.diffs[0], last = g.diffs[g.diffs.length - 1];
+        const when = g.diffs.length === 1 ? `1 change at ${hhmm(first.time)}` : `${g.diffs.length} changes, ${hhmm(first.time)}–${hhmm(last.time)}`;
+        const meta = `${when} · ${fmtSize(first.previous?.size)} → ${fmtSize(last.current?.size)}`;
+        html += group("d:" + g.repo + "/" + g.arch, esc(g.repo) + archLabel(g.arch), meta, rows, g.rows, [g.repo, g.arch, true]);
+      }
+    } else {
+      diffs.forEach((d, i) => {
+        const all = Object.entries(d.packages || {}).map(([name, [prev, cur]]) => ({ name, prev, cur, status: status(prev, cur) }));
+        const rows = all.filter(r => matches(r, d.repo, d.arch));
+        if (!rows.length) return;
+        shown++;
+        const title = `<span class="time">${hhmm(d.time)}</span> ${esc(d.repo)}${archLabel(d.arch)}`;
+        const meta = `${fmtSize(d.current?.size)} (${fmtDelta(d.previous?.size, d.current?.size)})`;
+        html += group("c:" + i, title, meta, rows, all, [d.repo, d.arch, false]).replace("</section>", snapLinks(d) + "</section>");
+      });
+    }
+    $("groups").innerHTML = html;
+    $("empty").style.display = shown ? "none" : "block";
+    saveState();
+  }
+
+  function renderStats() {
+    const rows = DAY.flatMap(g => g.rows);
+    const c = s => rows.filter(r => r.status === s).length;
+    const cells = [
+      [diffs.length, plural(diffs.length, "database change").replace(/^\d+ /, ""), ""],
+      [DAY.length, archs.length > 1 ? "repositories × archs" : DAY.length === 1 ? "repository" : "repositories", ""],
+      [c("updated"), "packages updated", "updated"],
+      [c("added"), "packages added", "added"],
+      [c("removed"), "packages removed", "removed"],
+    ];
+    $("stats").innerHTML = cells.map(([n, label, cls]) => `<div class="stat ${cls}"><b>${n}</b><span>${label}</span></div>`).join("");
+  }
+
+  function renderHeader() {
+    const d = new Date(DATE + "T00:00:00Z");
+    if (!isNaN(d)) $("title").textContent = "Changes on " + d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    const distro = arm ? "Arch Linux ARM" : "Arch Linux";
+    $("kicker").textContent = distro + " repository changes";
+    $("subtitle").textContent = `Package versions published in the ${distro} repository databases (${archs.join(", ") || "no changes"}), compared between consecutive versions of each database.`;
+    document.title = `${distro} changes · ${DATE}`;
+
+    // Breadcrumbs from the URL: pub.archpkg.org / archlinux-hourly / 2026-12-05
+    const parts = location.pathname.split("/").filter(Boolean);
+    if (parts.length && /\.html?$/.test(parts[parts.length - 1])) parts.pop();
+    const logo = `<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231584bd'/%3E%3Cpath d='M16 6 L26.5 25 H5.5 Z' fill='none' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E" alt="" width="22" height="22">`;
+    let href = "/", crumbs = `${logo}<a class="host" href="/">${esc(location.host || "home")}</a>`;
+    parts.forEach((p, i) => {
+      href += p + "/";
+      crumbs += `<span class="sep${i === 0 ? " host" : ""}">/</span>` + (i === parts.length - 1 ? `<span class="here">${esc(decodeURIComponent(p))}</span>` : `<a href="${esc(href)}">${esc(decodeURIComponent(p))}</a>`);
+    });
+    $("crumbs").innerHTML = crumbs;
+
+    // Previous / next day, if they have a summary.
+    if (!isNaN(d)) {
+      for (const [id, delta] of [["prev", -1], ["next", 1]]) {
+        const day = new Date(d.getTime() + delta * 86400000).toISOString().slice(0, 10);
+        const url = `../${day}/summary.html`;
+        fetch(url, { method: "HEAD" }).then(r => {
+          if (!r.ok) return;
+          const a = $(id);
+          a.href = url;
+          a.removeAttribute("aria-disabled");
+          a.title = day;
+        }).catch(() => {});
+      }
+    }
+  }
+
+  // --- controls ---
+  const fill = (sel, values) => values.forEach(v => { const o = document.createElement("option"); o.value = o.textContent = v; sel.append(o); });
+  fill($("repo"), repos);
+  fill($("arch"), archs);
+  $("arch").hidden = archs.length < 2;
+  $("search").value = state.q; $("repo").value = state.repo; $("arch").value = state.arch; $("kind").value = state.kind;
+  document.querySelectorAll(".tabs button").forEach(b => {
+    b.setAttribute("aria-pressed", String(b.dataset.view === state.view));
+    b.addEventListener("click", () => {
+      state.view = b.dataset.view;
+      document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      render();
+    });
   });
-}
+  $("search").addEventListener("input", e => { state.q = e.target.value.trim(); render(); });
+  for (const id of ["repo", "arch", "kind"]) $(id).addEventListener("change", e => { state[id] = e.target.value; render(); });
+  $("groups").addEventListener("click", e => {
+    if (e.target.closest("a")) return;
+    const head = e.target.closest(".ghead");
+    if (!head) return;
+    const sec = head.parentElement, key = sec.dataset.key;
+    sec.classList.toggle("collapsed");
+    collapsed[sec.classList.contains("collapsed") ? "add" : "delete"](key);
+    head.setAttribute("aria-expanded", String(!sec.classList.contains("collapsed")));
+  });
+  $("groups").addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("ghead")) { e.preventDefault(); e.target.click(); }
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "/" && document.activeElement !== $("search")) { e.preventDefault(); $("search").focus(); }
+    if (e.key === "Escape" && document.activeElement === $("search")) { $("search").value = ""; state.q = ""; render(); }
+  });
 
-function render() {
-  const query = $("search").value.trim().toLowerCase();
-  const selectedRepo = $("repository-filter").value;
-  const filter = $("filter").value;
-  let totals = { added: 0, updated: 0, removed: 0 };
-  let visibleRepos = 0;
-
-  const cards = diffs.map((item) => {
-    if (selectedRepo !== "all" && item.repo !== selectedRepo) return "";
-    const rows = packageRows(item.packages, filter).filter(row =>
-      !query || [item.repo, item.arch, item.diff, row.name, row.previous, row.current]
-        .some(value => value != null && String(value).toLowerCase().includes(query))
-    );
-    if (query && !item.repo.toLowerCase().includes(query) && rows.length === 0) return "";
-    if (!rows.length && filter !== "all" && !query) return "";
-    visibleRepos++;
-    const allRows = packageRows(item.packages, "all");
-    allRows.forEach(row => totals[row.status]++);
-    const counts = ["added", "updated", "removed"].map(status =>
-      `<span class="count ${status}">${allRows.filter(row => row.status === status).length} ${status}</span>`
-    ).join("");
-    const tableRows = rows.map(row => `
-      <tr>
-        <td>${esc(row.name)}</td>
-        <td class="version">${row.previous == null ? '<span class="empty">Not present</span>' : `<code>${esc(row.previous)}</code>`}</td>
-        <td class="version">${row.current == null ? '<span class="empty">Not present</span>' : `<code>${esc(row.current)}</code>`}</td>
-        <td><span class="status ${row.status}">${row.status}</span></td>
-      </tr>`).join("");
-    return `
-      <article class="repo-card">
-        <div class="repo-head">
-          <div>
-            <div class="repo-name">${esc(item.repo)} <span style="color:var(--muted);font-weight:500">/ ${esc(item.arch)}</span></div>
-            <div class="repo-meta">${esc(item.diff || "")}</div>
-          </div>
-          <div class="counts">${counts}</div>
-        </div>
-        <details open>
-          <summary>${rows.length} package ${rows.length === 1 ? "change" : "changes"}</summary>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Package</th><th>Previous version</th><th>Current version</th><th>Change</th></tr></thead>
-              <tbody>${tableRows || `<tr><td colspan="4" class="empty">No matching packages.</td></tr>`}</tbody>
-            </table>
-          </div>
-        </details>
-        <div class="snapshot">
-          <div><div class="snapshot-label">Previous snapshot</div>
-            <div class="snapshot-value">${fmtDate(item.previous?.modified_at)} · ${fmtSize(item.previous?.size)}<br><code>${esc(item.previous?.sha256sum || "No checksum")}</code></div>
-          </div>
-          <div><div class="snapshot-label">Current snapshot</div>
-            <div class="snapshot-value">${fmtDate(item.current?.modified_at)} · ${fmtSize(item.current?.size)}<br><code>${esc(item.current?.sha256sum || "No checksum")}</code></div>
-          </div>
-        </div>
-      </article>`;
-  }).join("");
-
-  $("repositories").innerHTML = cards;
-  $("empty").style.display = visibleRepos ? "none" : "block";
-  $("summary").innerHTML = `
-    <span class="pill">${visibleRepos} ${visibleRepos === 1 ? "repository" : "repositories"}</span>
-    <span class="pill" style="color:var(--green)">${totals.added} added</span>
-    <span class="pill" style="color:var(--blue)">${totals.updated} updated</span>
-    <span class="pill" style="color:var(--red)">${totals.removed} removed</span>`;
-}
-$("search").addEventListener("input", render);
-$("repository-filter").addEventListener("change", render);
-$("filter").addEventListener("change", render);
-populateRepositoryFilter();
-render();
+  renderHeader();
+  renderStats();
+  render();
+})();
 </script>
-
 </body>
 </html>
