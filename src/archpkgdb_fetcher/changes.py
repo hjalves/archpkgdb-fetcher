@@ -330,14 +330,15 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
-def main() -> bool | None:
+def main() -> int:
+    """Entry point; returns the process exit status (0 on success)."""
     args = parse_args()
     config = load_config(args.config)
     logging_config = config["logging"]
     setup_logging(logging_config, key=args.log_config)
 
     if args.command == "diff":
-        return diff_command(
+        ok = diff_command(
             args.file1,
             args.file2,
             output_file=args.output_file,
@@ -345,9 +346,10 @@ def main() -> bool | None:
             dry_run=args.dry_run,
         )
     elif args.command == "generate":
-        return generate_command(args.root, force=args.force, dry_run=args.dry_run)
+        ok = generate_command(args.root, force=args.force, dry_run=args.dry_run)
     elif args.command == "check":
-        return check_command(args.file)
+        ok = check_command(args.file)
     else:
         log.error("No command specified")
-        return False
+        ok = False
+    return 0 if ok else 1
