@@ -160,3 +160,50 @@ def test_fetcher_rejects_missing_required_configuration(
 
     with pytest.raises(ValueError, match=error):
         fetcher(config, servers)
+
+
+def test_archive_fetch_diffs_against_previous_day(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from datetime import date
+
+    template = str(tmp_path / "$year-$month-$day" / "$repo.$arch.db")
+    previous = tmp_path / "2026-11-08" / "core.x86_64.db"
+    previous.parent.mkdir()
+    previous.write_bytes(b"old")
+
+    diffs: list[tuple[str, str]] = []
+    monkeypatch.setattr(
+        fetcher_module, "diff_command", lambda a, b: diffs.append((a, b))
+    )
+    monkeypatch.setattr(
+        fetcher_module,
+        "fetch_repository_file",
+        lambda session, url, target, etag, lm: {
+            "status": "fetched",
+            "fetch_path": str(target),
+        },
+    )
+
+    fetcher_module.fetch_repositories(
+        ["x86_64"],
+        ["core", "extra"],
+        ["https://example.invalid/$repo"],
+        template,
+        {},
+        "test",
+        date(2026, 11, 9),
+        True,
+    )
+
+    # core has a previous day, extra doesn't
+    assert diffs == [(str(previous), str(tmp_path / "2026-11-09" / "core.x86_64.db"))]
+
+
+def test_previous_archive_path_is_none_outside_archive_mode(tmp_path: Path) -> None:
+    assert (
+        fetcher_module.previous_archive_path(
+            str(tmp_path / "$repo.db"), "x86_64", "core", None
+        )
+        is None
+    )

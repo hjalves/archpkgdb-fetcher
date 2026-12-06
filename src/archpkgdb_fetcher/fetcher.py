@@ -1,6 +1,6 @@
 import logging
 import os
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from email.utils import format_datetime, parsedate_to_datetime
 from pathlib import Path
 from typing import Any
@@ -108,6 +108,7 @@ def fetch_repositories(
                 parent_dir.mkdir(parents=True, exist_ok=True)
                 cache_key = f"{repo}/{arch}"
                 cache = old_server_cache.get(cache_key, {})
+                previous_path = previous_archive_path(path, arch, repo, archive_date)
                 server_cache[cache_key] = handle_server_repository(
                     session,
                     cache,
@@ -117,6 +118,7 @@ def fetch_repositories(
                     target_path,
                     archive_date,
                     generate_diff,
+                    previous_path,
                 )
 
             finally:
@@ -133,6 +135,23 @@ def fetch_repositories(
     return server_caches
 
 
+def previous_archive_path(
+    path: str, arch: str, repo: str, archive_date: date | None
+) -> str | None:
+    """Return the previous day's archived file, to diff an archive fetch against.
+
+    Archive fetches don't use the cache, so there's no previous fetch_path;
+    the previous day's file plays that role. Returns None outside archive mode
+    or when that file doesn't exist.
+    """
+    if archive_date is None:
+        return None
+    previous = Path(
+        interpolate_path(path, arch, repo, archive_date - timedelta(days=1))
+    )
+    return str(previous) if previous.exists() else None
+
+
 def handle_server_repository(
     session: requests.Session,
     cache: dict[str, str | datetime | None],
@@ -142,6 +161,7 @@ def handle_server_repository(
     target_path: Path,
     archive_date: date | None,
     generate_diff: bool = True,
+    previous_path: str | None = None,
 ) -> dict[str, str | datetime | None]:
     etag_value = cache.get("etag")
     etag = etag_value if isinstance(etag_value, str) else None
@@ -170,12 +190,12 @@ def handle_server_repository(
             session, download_url, target_path, etag, last_modified
         )
         # Compute diff_pkg_db if both the previous and current fetch paths are available
-        if generate_diff and updated.get("fetch_path") and cache.get("fetch_path"):
-            assert isinstance(cache["fetch_path"], str)
+        cached_path = cache.get("fetch_path")
+        if previous_path is None and isinstance(cached_path, str):
+            previous_path = cached_path
+        if generate_diff and updated.get("fetch_path") and previous_path:
             assert isinstance(updated["fetch_path"], str)
-            previous_path = cache["fetch_path"]
-            current_path = updated["fetch_path"]
-            diff_command(previous_path, current_path)
+            diff_command(previous_path, updated["fetch_path"])
 
     except Exception:
         log.exception("Error fetching repository file %s", download_url)
